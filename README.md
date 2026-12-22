@@ -24,3 +24,4 @@ The application starts on port `8080`.
 
 - `GET /health` — returns `ok`
 - `GET /actuator/health` — Spring Boot Actuator health endpoint
+Webhook integration test 
