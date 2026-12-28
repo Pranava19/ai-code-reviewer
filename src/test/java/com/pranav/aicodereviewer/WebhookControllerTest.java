@@ -6,10 +6,13 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.nio.charset.StandardCharsets;
 
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -22,6 +25,9 @@ class WebhookControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private PullRequestDiffService pullRequestDiffService;
 
     @Test
     void returns202ForHandledPullRequestEventWithInstallation() throws Exception {
@@ -40,6 +46,9 @@ class WebhookControllerTest {
                         .header("X-Hub-Signature-256", SignatureVerifierTest.sign(body, SECRET))
                         .content(body))
                 .andExpect(status().isAccepted());
+
+        verify(pullRequestDiffService).fetchAndLogDiff(
+                new WebhookController.PullRequestPayload("Pranava19/ai-code-reviewer", 42, "abc123def", 999L));
     }
 
     @Test
@@ -78,6 +87,8 @@ class WebhookControllerTest {
                         .header("X-Hub-Signature-256", SignatureVerifierTest.sign(body, SECRET))
                         .content(body))
                 .andExpect(status().isOk());
+
+        verifyNoInteractions(pullRequestDiffService);
     }
 
     @Test

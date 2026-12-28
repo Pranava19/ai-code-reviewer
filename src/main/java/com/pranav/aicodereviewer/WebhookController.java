@@ -25,10 +25,16 @@ public class WebhookController {
 
     private final SignatureVerifier signatureVerifier;
     private final ObjectMapper objectMapper;
+    private final PullRequestDiffService pullRequestDiffService;
 
-    public WebhookController(SignatureVerifier signatureVerifier, ObjectMapper objectMapper) {
+    public WebhookController(
+            SignatureVerifier signatureVerifier,
+            ObjectMapper objectMapper,
+            PullRequestDiffService pullRequestDiffService
+    ) {
         this.signatureVerifier = signatureVerifier;
         this.objectMapper = objectMapper;
+        this.pullRequestDiffService = pullRequestDiffService;
     }
 
     /**
@@ -72,6 +78,8 @@ public class WebhookController {
 
         PullRequestPayload payload = new PullRequestPayload(repoFullName, prNumber, headSha, installationId);
         log.info("Received pull_request webhook (action={}): {}", action, payload);
+
+        pullRequestDiffService.fetchAndLogDiff(payload);
 
         return ResponseEntity.accepted().build();
     }
